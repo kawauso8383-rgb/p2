@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>送迎運行表 入力アプリ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    
+    body {
+      background: #edf2f7;
+      color: #2d3748;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 15px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #2b6cb0, #3182ce);
+      color: #ffffff;
+      padding: 22px 24px;
+      text-align: center;
+    }
+
+    .card-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #2d3748;
+      background-color: #f7fafc;
+      border: 1px solid #cbd5e0;
+      border-radius: 10px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      transition: all 0.2s ease;
+    }
+
+    select:focus {
+      border-color: #3182ce;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #718096;
+      font-size: 12px;
+    }
+
+    /* 縦一列の入力リスト */
+    .names-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .num-badge {
+      width: 32px;
+      height: 32px;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 1px solid #bee3f8;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 15px;
+      color: #2d3748;
+      background: #f7fafc;
+      border: 1px solid #cbd5e0;
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: #3182ce;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+    }
+
+    input[type="text"]::placeholder {
+      color: #a0aec0;
+      font-size: 14px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #3182ce, #2b6cb0);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(49, 130, 206, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(49, 130, 206, 0.35);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .submit-btn:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <h2>🚌 送迎運行表 入力</h2>
+  </div>
+
+  <div class="card-body">
+    <!-- 日付選択 -->
+    <div class="form-group">
+      <label class="form-label" for="dateSelect">📅 日付を選択</label>
+      <div class="select-wrapper">
+        <select id="dateSelect"></select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+
+    <!-- 乗車メンバー（縦一列） -->
+    <div class="form-group">
+      <label class="form-label">👤 乗車メンバー（最大8名）</label>
+      <div class="names-list">
+        <div class="input-row">
+          <span class="num-badge">1</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">2</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">3</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">4</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">5</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">6</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">7</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+        <div class="input-row">
+          <span class="num-badge">8</span>
+          <input type="text" class="name-input" placeholder="氏名を入力" onkeydown="handleEnterKey(event)">
+        </div>
+      </div>
+    </div>
+
+    <!-- 送信ボタン -->
+    <button class="submit-btn" onclick="sendData()">スプレッドシートに送信</button>
+  </div>
+</div>
+
+<script>
+  const GAS_API_URL = "https://script.google.com/macros/library/d/18CvxE1uiWbT8snwhdlH1Yz7Lfkn0c3lm2YLHUZ3lI-3aT-sOsKlwJrKo/2"; // ★ここにWebアプリのURLを貼り付け！
+
+  window.onload = () => {
+    generateDateOptions();
+  };
+
+  // Enterキーで次の入力枠（または送信ボタン）へフォーカス移動
+  function handleEnterKey(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const inputs = Array.from(document.querySelectorAll('.name-input'));
+      const currentIndex = inputs.indexOf(e.target);
+
+      if (currentIndex > -1 && currentIndex + 1 < inputs.length) {
+        inputs[currentIndex + 1].focus();
+        inputs[currentIndex + 1].select();
+      } else if (currentIndex === inputs.length - 1) {
+        // 最後の8人目の場合は送信ボタンにフォーカス移動
+        document.querySelector('.submit-btn').focus();
+      }
+    }
+  }
+
+  // 今日の日付を中心に「前月21日〜当月20日 / 当月21日〜翌月20日」の選択肢を自動生成
+  function generateDateOptions() {
+    const select = document.getElementById('dateSelect');
+    const today = new Date();
+    const curYear = today.getFullYear();
+    const curMonth = today.getMonth();
+    const curDate = today.getDate();
+
+    let startPeriodMonth = (curDate >= 21) ? curMonth : curMonth - 1;
+    let startDate = new Date(curYear, startPeriodMonth, 21);
+
+    const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+    const todayStr = formatDate(today);
+
+    for (let i = 0; i < 31; i++) {
+      let d = new Date(startDate);
+      d.setDate(startDate.getDate() + i);
+
+      if (i > 20 && d.getDate() > 20) break;
+
+      let val = formatDate(d);
+      let m = d.getMonth() + 1;
+      let day = d.getDate();
+      let dw = dayNames[d.getDay()];
+
+      let option = document.createElement('option');
+      option.value = val;
+      option.innerText = `${m}月${day}日 (${dw})`;
+      
+      if (val === todayStr) {
+        option.selected = true;
+      }
+
+      select.appendChild(option);
+    }
+  }
+
+  function formatDate(d) {
+    let y = d.getFullYear();
+    let m = String(d.getMonth() + 1).padStart(2, '0');
+    let day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  async function sendData() {
+    if (!GAS_API_URL || GAS_API_URL.includes("YOUR_GAS")) {
+      alert("GASのURLを設定してください。");
+      return;
+    }
+
+    const btn = document.querySelector('.submit-btn');
+    const originalText = btn.innerText;
+
+    btn.innerText = "送信中...";
+    btn.style.background = "#eab308";
+    btn.disabled = true;
+
+    const dateVal = document.getElementById('dateSelect').value;
+    const nameInputs = document.querySelectorAll('.name-input');
+    const names = Array.from(nameInputs).map(input => input.value.trim());
+
+    try {
+      await fetch(GAS_API_URL, {
+        method: "POST",
+        body: JSON.stringify({ date: dateVal, names: names })
+      });
+
+      btn.innerText = "✓ 送信完了！";
+      btn.style.background = "#22c55e";
+
+      // 入力欄をクリアして1人目にフォーカスを戻す
+      nameInputs.forEach(input => input.value = '');
+      nameInputs[0].focus();
+
+    } catch (e) {
+      btn.innerText = "❌ 送信失敗";
+      btn.style.background = "#ef4444";
+      console.error(e);
+    } finally {
+      setTimeout(() => {
+        btn.innerText = originalText;
+        btn.style.background = "";
+        btn.disabled = false;
+      }, 2000);
+    }
+  }
+</script>
+
+</body>
+</html>
